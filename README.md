@@ -5,7 +5,7 @@ Intégration Home Assistant permettant de consulter les relevés de votre compte
 ![SEMERAP Eau](custom_components/semerap/brand/logo.png)
 
 [![HACS](https://img.shields.io/badge/HACS-Intégration-blue.svg)](https://www.hacs.xyz/)
-[![Version](https://img.shields.io/badge/version-1.2.0-informational.svg)](https://github.com/flo1990m/home-assistant-semerap/releases)
+[![Version](https://img.shields.io/badge/version-1.3.0-informational.svg)](https://github.com/flo1990m/home-assistant-semerap/releases)
 [![Licence](https://img.shields.io/github/license/flo1990m/home-assistant-semerap)](LICENSE)
 
 ## Installation
@@ -33,7 +33,8 @@ Les mises à jour suivantes seront proposées directement par HACS.
 - Conservation persistante des relevés reçus, même lorsqu’ils ne sont plus présents sur le portail.
 - Fusion des relevés par date afin d’éviter les doublons.
 - Import manuel de relevés historiques avec l’action Home Assistant `semerap.import_readings`.
-- Notification persistante lorsqu’un nouveau relevé est reçu depuis le portail.
+- Notifications persistantes facultatives lorsqu’un nouveau relevé est reçu.
+- Réglage des notifications indépendamment pour chaque compteur.
 
 ### Ajouter plusieurs compteurs ou plusieurs comptes
 
@@ -43,7 +44,19 @@ Chaque point de comptage est configuré comme une entrée indépendante dans Hom
 - **Plusieurs comptes :** ajoutez SEMERAP Eau pour chaque compte avec les identifiants correspondants, puis sélectionnez le compteur souhaité.
 - **Un point de comptage ne peut être configuré qu’une seule fois** dans une même installation Home Assistant, afin d’éviter les entités en double et le partage involontaire d’un historique.
 
-Les identifiants du compte sont enregistrés dans chaque entrée de compteur. Si vous avez plusieurs compteurs sur le même compte, les identifiants sont donc saisis à chaque ajout. Une réauthentification met à jour les identifiants de l’entrée concernée.
+Les identifiants du compte sont enregistrés dans chaque entrée de compteur. Si vous avez plusieurs compteurs sur le même compte, les identifiants sont donc saisis à chaque ajout. Une reconfiguration manuelle ou une réauthentification met à jour les identifiants de l’entrée concernée.
+
+## Paramètres de chaque compteur
+
+### Notifications de nouveaux relevés
+
+Les notifications persistantes sont activées par défaut pour conserver le comportement des versions précédentes. Chaque entrée SEMERAP possède son propre réglage.
+
+Ouvrez les options de l’entrée SEMERAP dans **Paramètres → Appareils et services**, puis cochez ou décochez **Recevoir une notification lors d'un nouveau relevé**.
+
+### Modifier les identifiants du compte
+
+Pour modifier l'identifiant ou le mot de passe SEMERAP, ouvrez le menu de l'entrée du compteur et sélectionnez **Reconfigurer**. Les nouveaux identifiants sont vérifiés auprès du portail ; le point de comptage associé doit toujours être accessible avec le compte fourni.
 
 ## Entités disponibles
 
