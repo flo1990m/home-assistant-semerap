@@ -44,7 +44,7 @@ Chaque point de comptage est configuré comme une entrée indépendante dans Hom
 - **Plusieurs comptes :** ajoutez SEMERAP Eau pour chaque compte avec les identifiants correspondants, puis sélectionnez le compteur souhaité.
 - **Un point de comptage ne peut être configuré qu’une seule fois** dans une même installation Home Assistant, afin d’éviter les entités en double et le partage involontaire d’un historique.
 
-Les identifiants du compte sont enregistrés dans chaque entrée de compteur. Si vous avez plusieurs compteurs sur le même compte, les identifiants sont donc saisis à chaque ajout. Une réauthentification met à jour les identifiants de l’entrée concernée.
+Les identifiants du compte sont enregistrés dans chaque entrée de compteur. Si vous avez plusieurs compteurs sur le même compte, les identifiants sont donc saisis à chaque ajout. Une reconfiguration manuelle ou une réauthentification met à jour les identifiants de l’entrée concernée.
 
 ## Paramètres de chaque compteur
 
