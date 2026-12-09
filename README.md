@@ -5,7 +5,7 @@ Intégration Home Assistant permettant de consulter les relevés de votre compte
 ![SEMERAP Eau](custom_components/semerap/brand/logo.png)
 
 [![HACS](https://img.shields.io/badge/HACS-Intégration-blue.svg)](https://www.hacs.xyz/)
-[![Version](https://img.shields.io/badge/version-1.2.0-informational.svg)](https://github.com/flo1990m/home-assistant-semerap/releases)
+[![Version](https://img.shields.io/badge/version-1.3.0-informational.svg)](https://github.com/flo1990m/home-assistant-semerap/releases)
 [![Licence](https://img.shields.io/github/license/flo1990m/home-assistant-semerap)](LICENSE)
 
 ## Installation
@@ -32,8 +32,9 @@ Les mises à jour suivantes seront proposées directement par HACS.
 - Actualisation automatique des données toutes les 24 heures.
 - Conservation persistante des relevés reçus, même lorsqu’ils ne sont plus présents sur le portail.
 - Fusion des relevés par date afin d’éviter les doublons.
-- Import manuel de relevés historiques avec l’action Home Assistant `semerap.import_readings`.
-- Notification persistante lorsqu’un nouveau relevé est reçu depuis le portail.
+- Import manuel de relevés historiques avec l’action Home Assistant \`semerap.import_readings\`.
+- Notifications persistantes facultatives lorsqu’un nouveau relevé est reçu.
+- Réglage des notifications indépendamment pour chaque compteur.
 
 ### Ajouter plusieurs compteurs ou plusieurs comptes
 
@@ -44,6 +45,18 @@ Chaque point de comptage est configuré comme une entrée indépendante dans Hom
 - **Un point de comptage ne peut être configuré qu’une seule fois** dans une même installation Home Assistant, afin d’éviter les entités en double et le partage involontaire d’un historique.
 
 Les identifiants du compte sont enregistrés dans chaque entrée de compteur. Si vous avez plusieurs compteurs sur le même compte, les identifiants sont donc saisis à chaque ajout. Une réauthentification met à jour les identifiants de l’entrée concernée.
+
+## Paramètres de chaque compteur
+
+### Notifications de nouveaux relevés
+
+Les notifications persistantes sont activées par défaut pour conserver le comportement des versions précédentes. Chaque entrée SEMERAP possède son propre réglage.
+
+Ouvrez les options de l’entrée SEMERAP dans **Paramètres → Appareils et services**, puis cochez ou décochez **Recevoir une notification lors d'un nouveau relevé**.
+
+### Modifier les identifiants du compte
+
+Pour modifier l'identifiant ou le mot de passe SEMERAP, ouvrez le menu de l'entrée du compteur et sélectionnez **Reconfigurer**. Les nouveaux identifiants sont vérifiés auprès du portail ; le point de comptage associé doit toujours être accessible avec le compte fourni.
 
 ## Entités disponibles
 
@@ -56,11 +69,11 @@ Chaque point de comptage crée six entités :
 - **Date du dernier relevé (format français)** : date présentée au format français.
 - **Moyenne historique SEMERAP** : moyenne communiquée par le service SEMERAP.
 
-Le capteur **Index du compteur** expose également les attributs `readings_count` et `readings`, qui contiennent les relevés archivés avec leurs dates.
+Le capteur **Index du compteur** expose également les attributs \`readings_count\` et \`readings\`, qui contiennent les relevés archivés avec leurs dates.
 
 ## Tableau de bord Énergie
 
-Le capteur **Index du compteur** est déclaré comme un compteur d’eau cumulatif en m³ (`device_class: water`, `state_class: total_increasing`). Il peut être ajouté dans **Paramètres → Tableaux de bord → Énergie → Consommation d’eau**.
+Le capteur **Index du compteur** est déclaré comme un compteur d’eau cumulatif en m³ (\`device_class: water\`, \`state_class: total_increasing\`). Il peut être ajouté dans **Paramètres → Tableaux de bord → Énergie → Consommation d’eau**.
 
 Les relevés SEMERAP ne sont généralement disponibles qu’une ou deux fois par an. Le tableau de bord Énergie comptabilise donc l’écart d’index lorsque le portail publie un nouveau relevé et que le capteur est actualisé. Il ne répartit pas cette consommation entre les jours ou les mois écoulés : aucune consommation quotidienne estimée n’est créée.
 
@@ -68,13 +81,13 @@ L’archive locale conserve les anciens index et leurs dates, mais leur import n
 
 ## Importer des relevés historiques
 
-L’action `semerap.import_readings` permet d’ajouter des relevés plus anciens à l’archive locale de l’intégration.
+L’action \`semerap.import_readings\` permet d’ajouter des relevés plus anciens à l’archive locale de l’intégration.
 
-Dans Home Assistant, ouvrez **Outils de développement → Actions**, puis choisissez `semerap.import_readings`.
+Dans Home Assistant, ouvrez **Outils de développement → Actions**, puis choisissez \`semerap.import_readings\`.
 
 Exemple :
 
-```yaml
+\`\`\`yaml
 action: semerap.import_readings
 data:
   pdc_ref: "18929"
@@ -84,13 +97,13 @@ data:
       consumption: 20
       type: radio
       counterRef: "06Z0205521"
-```
+\`\`\`
 
-- `date` : date au format `YYYY-MM-DD`, obligatoire.
-- `index` : index numérique non négatif en m³, obligatoire.
-- `consumption` : consommation depuis le relevé précédent, facultative.
-- `type` et `counterRef` : métadonnées facultatives.
-- `pdc_ref` : référence du point de comptage. Elle est facultative si un seul compteur est configuré ; elle doit être précisée lorsque plusieurs compteurs sont présents.
+- \`date\` : date au format \`YYYY-MM-DD\`, obligatoire.
+- \`index\` : index numérique non négatif en m³, obligatoire.
+- \`consumption\` : consommation depuis le relevé précédent, facultative.
+- \`type\` et \`counterRef\` : métadonnées facultatives.
+- \`pdc_ref\` : référence du point de comptage. Elle est facultative si un seul compteur est configuré ; elle doit être précisée lorsque plusieurs compteurs sont présents.
 
 Les dates déjà présentes dans l’archive sont conservées : l’import ne les remplace pas. Les synchronisations automatiques suivantes continuent de mettre à jour les données provenant de SEMERAP.
 
@@ -104,7 +117,7 @@ Les dates déjà présentes dans l’archive sont conservées : l’import ne le
 
 ## Migration depuis une installation manuelle
 
-Si vous utilisez une ancienne version 0.1 ou 0.2 installée manuellement, ne supprimez pas l’intégration ni ses appareils. Installez SEMERAP Eau depuis HACS, laissez HACS remplacer le dossier `custom_components/semerap`, puis redémarrez Home Assistant. Les identifiants uniques des six entités sont conservés. Effectuez une sauvegarde de Home Assistant avant la migration.
+Si vous utilisez une ancienne version 0.1 ou 0.2 installée manuellement, ne supprimez pas l’intégration ni ses appareils. Installez SEMERAP Eau depuis HACS, laissez HACS remplacer le dossier \`custom_components/semerap\`, puis redémarrez Home Assistant. Les identifiants uniques des six entités sont conservés. Effectuez une sauvegarde de Home Assistant avant la migration.
 
 ## Assistance et contributions
 
