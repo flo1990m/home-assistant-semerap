@@ -2,22 +2,34 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from typing import Any
 
 import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.selector import (
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
+)
 
 from .api import SemerapAuthError, SemerapClient, SemerapError
 from .const import CONF_PDC, DOMAIN
 
 
 class SemerapConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
+    """Set up one SEMERAP metering point per config entry."""
+
     VERSION = 1
 
+    def __init__(self) -> None:
+        self._account_data: dict[str, Any] | None = None
+        self._available_pdcs: dict[str, dict[str, Any]] = {}
+
     async def async_step_user(self, user_input=None):
-        """Handle the initial setup flow."""
+        """Authenticate an account and retrieve its metering points."""
         errors = {}
         if user_input is not None:
             client = SemerapClient(
@@ -34,13 +46,19 @@ class SemerapConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             except SemerapError:
                 errors["base"] = "cannot_connect"
             else:
-                pdc = str(pdcs[0]["pdcRef"])
-                await self.async_set_unique_id(f"{user_input[CONF_USERNAME]}_{pdc}")
-                self._abort_if_unique_id_configured()
-                return self.async_create_entry(
-                    title=f"SEMERAP {pdc}",
-                    data={**user_input, CONF_PDC: pdc},
-                )
+                self._account_data = {
+                    CONF_USERNAME: user_input[CONF_USERNAME],
+                    CONF_PASSWORD: user_input[CONF_PASSWORD],
+                }
+                self._available_pdcs = {
+                    str(item["pdcRef"]): item
+                    for item in pdcs
+                    if item.get("pdcRef") is not None
+                }
+                if not self._available_pdcs:
+                    errors["base"] = "cannot_connect"
+                else:
+                    return await self.async_step_select_meter()
 
         return self.async_show_form(
             step_id="user",
@@ -48,6 +66,55 @@ class SemerapConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 {
                     vol.Required(CONF_USERNAME): str,
                     vol.Required(CONF_PASSWORD): str,
+                }
+            ),
+            errors=errors,
+        )
+
+    async def async_step_select_meter(self, user_input=None):
+        """Let the user choose exactly one point from the authenticated account."""
+        if self._account_data is None or not self._available_pdcs:
+            return self.async_abort(reason="cannot_connect")
+
+        errors = {}
+        if user_input is not None:
+            pdc = str(user_input.get(CONF_PDC, ""))
+            if pdc not in self._available_pdcs:
+                errors["base"] = "invalid_meter"
+            else:
+                # A PDC identifies one physical metering point. Do not allow it
+                # to be configured twice through different customer accounts:
+                # sensor unique IDs and its persistent archive are PDC-scoped.
+                already_added = any(
+                    str(entry.data.get(CONF_PDC, "")) == pdc
+                    for entry in self.hass.config_entries.async_entries(DOMAIN)
+                )
+                if already_added:
+                    return self.async_abort(reason="already_configured")
+
+                await self.async_set_unique_id(
+                    f"{self._account_data[CONF_USERNAME]}_{pdc}"
+                )
+                self._abort_if_unique_id_configured()
+                return self.async_create_entry(
+                    title=f"SEMERAP {pdc}",
+                    data={**self._account_data, CONF_PDC: pdc},
+                )
+
+        options = [
+            {"value": pdc, "label": f"Point de comptage {pdc}"}
+            for pdc in sorted(self._available_pdcs)
+        ]
+        return self.async_show_form(
+            step_id="select_meter",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_PDC): SelectSelector(
+                        SelectSelectorConfig(
+                            options=options,
+                            mode=SelectSelectorMode.DROPDOWN,
+                        )
+                    )
                 }
             ),
             errors=errors,
@@ -62,7 +129,7 @@ class SemerapConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_reauth_confirm(
         self, user_input: dict[str, str] | None = None
     ) -> config_entries.ConfigFlowResult:
-        """Ask for new credentials and validate them."""
+        """Ask for new credentials and validate the configured metering point."""
         entry = self._get_reauth_entry()
         errors: dict[str, str] = {}
 
@@ -73,10 +140,11 @@ class SemerapConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 user_input[CONF_PASSWORD],
             )
             try:
-                # Validate the credentials and ensure the account still exposes
-                # the meter linked to this config entry.
                 pdcs = await client.pdcs()
-                if not any(str(pdc["pdcRef"]) == str(entry.data[CONF_PDC]) for pdc in pdcs):
+                if not any(
+                    str(pdc["pdcRef"]) == str(entry.data[CONF_PDC])
+                    for pdc in pdcs
+                ):
                     raise SemerapError("Configured metering point was not found")
             except SemerapAuthError:
                 errors["base"] = "invalid_auth"
@@ -95,7 +163,10 @@ class SemerapConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             step_id="reauth_confirm",
             data_schema=vol.Schema(
                 {
-                    vol.Required(CONF_USERNAME, default=entry.data[CONF_USERNAME]): str,
+                    vol.Required(
+                        CONF_USERNAME,
+                        default=entry.data[CONF_USERNAME],
+                    ): str,
                     vol.Required(CONF_PASSWORD): str,
                 }
             ),
