@@ -10,14 +10,22 @@ Intégration Home Assistant communautaire et non officielle pour récupérer les
 - Récupération automatique des relevés disponibles et actualisation quotidienne du portail.
 - Archivage local persistant des relevés.
 - Six entités de suivi par compteur, dont l'index cumulatif compatible avec le tableau de bord Énergie.
-- Import manuel de relevés historiques avec le service `semerap.import_readings`.
-- Notification persistante lorsqu'un nouveau relevé est reçu.
+- Notifications persistantes facultatives lorsqu'un nouveau relevé est reçu.
+- Activation ou désactivation des notifications compteur par compteur depuis les options de l'intégration.
+- Modification manuelle des identifiants du compte depuis l'action de reconfiguration de l'entrée.
+- Import manuel de relevés historiques avec le service \`semerap.import_readings\`.
 
 ## Installation
 
 Installer **SEMERAP Eau** depuis HACS, puis redémarrer Home Assistant. Ajouter ensuite l'intégration depuis **Paramètres → Appareils et services → Ajouter une intégration**, renseigner les identifiants du portail SEMERAP et choisir le point de comptage souhaité.
 
 Pour ajouter un autre compteur du même compte, recommencer l'ajout avec les mêmes identifiants et sélectionner un autre point de comptage. Pour ajouter un autre compte, recommencer avec ses identifiants.
+
+## Notifications et identifiants
+
+Les notifications de nouveau relevé sont activées par défaut afin de conserver le comportement des anciennes versions. Chaque compteur possède son propre réglage : ouvre les options de l'entrée SEMERAP et coche ou décoche **Recevoir une notification lors d'un nouveau relevé**.
+
+Pour modifier l'identifiant ou le mot de passe d'un compte, utilise l'action **Reconfigurer** de l'entrée SEMERAP. Les nouveaux identifiants sont vérifiés auprès du portail et le point de comptage associé doit rester disponible dans le compte.
 
 ## Tableau de bord Énergie
 
