@@ -16,6 +16,14 @@
           "pdc_ref": "Metering point"
         }
       },
+      "reconfigure": {
+        "title": "Update SEMERAP credentials",
+        "description": "Enter the new credentials for your customer account. The metering point associated with this entry will remain unchanged.",
+        "data": {
+          "username": "Customer login",
+          "password": "Password"
+        }
+      },
       "reauth_confirm": {
         "title": "Update SEMERAP credentials",
         "description": "The saved credentials are no longer valid. Enter your new credentials to restore the connection.",
@@ -32,7 +40,19 @@
     },
     "abort": {
       "already_configured": "This metering point is already configured in Home Assistant",
-      "reauth_successful": "Credentials updated successfully"
+      "reauth_successful": "Credentials updated successfully",
+      "reconfigure_successful": "SEMERAP credentials updated successfully"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "SEMERAP notifications",
+        "description": "Choose whether Home Assistant should create a persistent notification when a new reading is received for this meter.",
+        "data": {
+          "notify_new_readings": "Notify me when a new reading is received"
+        }
+      }
     }
   }
 }
