@@ -8,7 +8,7 @@ from typing import Any
 
 from homeassistant.components import persistent_notification
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
@@ -21,12 +21,12 @@ STORAGE_VERSION = 1
 
 def _is_valid_number(value: Any) -> bool:
     """Return whether a value is a finite, nonnegative number."""
-    return (
-        isinstance(value, (int, float))
-        and not isinstance(value, bool)
-        and math.isfinite(value)
-        and value >= 0
-    )
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        return False
+    try:
+        return math.isfinite(value) and value >= 0
+    except (OverflowError, TypeError):
+        return False
 
 
 def _normalize_reading(item: Any) -> dict[str, Any] | None:
@@ -105,8 +105,11 @@ class SemerapCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 )
             incoming[normalized["date"]] = normalized
 
-        added = {reading_date: row for reading_date, row in incoming.items()
-                 if reading_date not in self._archive}
+        added = {
+            reading_date: row
+            for reading_date, row in incoming.items()
+            if reading_date not in self._archive
+        }
         if not added:
             return 0
 
@@ -167,8 +170,6 @@ class SemerapCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         try:
             rows = await self.client.statements(self.pdc)
         except SemerapAuthError as err:
-            from homeassistant.exceptions import ConfigEntryAuthFailed
-
             raise ConfigEntryAuthFailed("SEMERAP authentication failed") from err
         except SemerapError as err:
             raise UpdateFailed(str(err)) from err
