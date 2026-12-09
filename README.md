@@ -1,11 +1,11 @@
 # SEMERAP Eau pour Home Assistant
 
-Intégration Home Assistant permettant de consulter automatiquement les relevés de votre compteur d’eau SEMERAP et de conserver leur historique localement.
+Intégration Home Assistant permettant de consulter les relevés de votre compteur d’eau SEMERAP et de conserver leur historique localement.
 
 ![SEMERAP Eau](custom_components/semerap/brand/logo.png)
 
 [![HACS](https://img.shields.io/badge/HACS-Intégration-blue.svg)](https://www.hacs.xyz/)
-[![Version](https://img.shields.io/badge/version-1.1.5-informational.svg)](https://github.com/flo1990m/home-assistant-semerap/releases)
+[![Version](https://img.shields.io/badge/version-1.2.0-informational.svg)](https://github.com/flo1990m/home-assistant-semerap/releases)
 [![Licence](https://img.shields.io/github/license/flo1990m/home-assistant-semerap)](LICENSE)
 
 ## Installation
@@ -18,31 +18,53 @@ SEMERAP Eau est disponible dans le **catalogue officiel HACS**. Aucun dépôt pe
 4. Redémarrez Home Assistant.
 5. Allez dans **Paramètres → Appareils et services → Ajouter une intégration**.
 6. Recherchez **SEMERAP Eau**, puis renseignez les identifiants de votre espace client SEMERAP.
+7. Si le compte possède plusieurs points de comptage, choisissez celui à ajouter.
 
 Les mises à jour suivantes seront proposées directement par HACS.
 
 ## Fonctionnalités
 
-- Connexion à votre espace client SEMERAP avec votre identifiant et votre mot de passe.
+- Connexion à un ou plusieurs espaces clients SEMERAP.
+- Sélection du point de comptage à configurer après la connexion au compte.
+- Plusieurs compteurs et plusieurs comptes dans une même installation Home Assistant.
+- Une entrée, un appareil et une archive indépendante par point de comptage.
 - Renouvellement de session et procédure de réauthentification lorsque les identifiants ou le jeton ne sont plus valides.
-- Détection des points de comptage disponibles (le premier point est sélectionné lorsqu’il y en a plusieurs).
 - Actualisation automatique des données toutes les 24 heures.
 - Conservation persistante des relevés reçus, même lorsqu’ils ne sont plus présents sur le portail.
 - Fusion des relevés par date afin d’éviter les doublons.
 - Import manuel de relevés historiques avec l’action Home Assistant `semerap.import_readings`.
+- Notification persistante lorsqu’un nouveau relevé est reçu depuis le portail.
 
-### Entités disponibles
+### Ajouter plusieurs compteurs ou plusieurs comptes
 
-L’intégration crée six entités :
+Chaque point de comptage est configuré comme une entrée indépendante dans Home Assistant.
 
-- **Index du compteur** : dernier index connu, en m³.
+- **Plusieurs compteurs sur le même compte :** ajoutez SEMERAP Eau une nouvelle fois, saisissez les mêmes identifiants, puis sélectionnez un autre point de comptage.
+- **Plusieurs comptes :** ajoutez SEMERAP Eau pour chaque compte avec les identifiants correspondants, puis sélectionnez le compteur souhaité.
+- **Un point de comptage ne peut être configuré qu’une seule fois** dans une même installation Home Assistant, afin d’éviter les entités en double et le partage involontaire d’un historique.
+
+Les identifiants du compte sont enregistrés dans chaque entrée de compteur. Si vous avez plusieurs compteurs sur le même compte, les identifiants sont donc saisis à chaque ajout. Une réauthentification met à jour les identifiants de l’entrée concernée.
+
+## Entités disponibles
+
+Chaque point de comptage crée six entités :
+
+- **Index du compteur** : dernier index connu, en m³. C’est un compteur cumulatif compatible avec le tableau de bord Énergie.
 - **Consommation du dernier relevé** : volume consommé depuis le relevé précédent, en m³.
-- **Moyenne quotidienne** : consommation moyenne quotidienne, en m³/j.
+- **Moyenne quotidienne** : consommation moyenne quotidienne communiquée pour la dernière période, en m³/j.
 - **Date du dernier relevé** : date du dernier relevé reçu.
 - **Date du dernier relevé (format français)** : date présentée au format français.
 - **Moyenne historique SEMERAP** : moyenne communiquée par le service SEMERAP.
 
 Le capteur **Index du compteur** expose également les attributs `readings_count` et `readings`, qui contiennent les relevés archivés avec leurs dates.
+
+## Tableau de bord Énergie
+
+Le capteur **Index du compteur** est déclaré comme un compteur d’eau cumulatif en m³ (`device_class: water`, `state_class: total_increasing`). Il peut être ajouté dans **Paramètres → Tableaux de bord → Énergie → Consommation d’eau**.
+
+Les relevés SEMERAP ne sont généralement disponibles qu’une ou deux fois par an. Le tableau de bord Énergie comptabilise donc l’écart d’index lorsque le portail publie un nouveau relevé et que le capteur est actualisé. Il ne répartit pas cette consommation entre les jours ou les mois écoulés : aucune consommation quotidienne estimée n’est créée.
+
+L’archive locale conserve les anciens index et leurs dates, mais leur import ne les réinjecte pas rétroactivement dans les statistiques Recorder ou dans le tableau de bord Énergie.
 
 ## Importer des relevés historiques
 
@@ -68,16 +90,16 @@ data:
 - `index` : index numérique non négatif en m³, obligatoire.
 - `consumption` : consommation depuis le relevé précédent, facultative.
 - `type` et `counterRef` : métadonnées facultatives.
-- `pdc_ref` : référence du point de comptage ; facultative si une seule configuration SEMERAP existe.
+- `pdc_ref` : référence du point de comptage. Elle est facultative si un seul compteur est configuré ; elle doit être précisée lorsque plusieurs compteurs sont présents.
 
 Les dates déjà présentes dans l’archive sont conservées : l’import ne les remplace pas. Les synchronisations automatiques suivantes continuent de mettre à jour les données provenant de SEMERAP.
 
 ## À savoir
 
-- La fréquence des relevés dépend de SEMERAP et de votre compteur ; elle peut être espacée de plusieurs mois. L’intégration interroge le portail une fois par jour, mais ne peut pas créer de nouveaux relevés si SEMERAP n’en a pas publié.
-- Les relevés archivés sont conservés dans le stockage local de l’intégration et exposés dans les attributs du capteur d’index. Ils ne sont pas injectés rétroactivement dans l’historique Recorder de Home Assistant.
-- Dans le tableau de bord Énergie, la consommation entre deux index est donc associée au moment où le nouvel index est reçu, et non répartie automatiquement sur chaque jour de la période.
-- Si plusieurs points de comptage sont associés au compte, seul le premier est actuellement configuré.
+- La fréquence des relevés dépend de SEMERAP et de votre compteur ; elle est généralement de l’ordre d’un ou deux relevés par an. L’intégration interroge le portail une fois par jour, mais ne peut pas créer de nouveaux relevés si SEMERAP n’en a pas publié.
+- Les relevés archivés sont conservés dans le stockage local de chaque point de comptage, même lorsqu’ils ne sont plus présents sur le portail.
+- Les relevés historiques importés sont exposés dans les attributs du capteur d’index, mais ne sont pas injectés rétroactivement dans l’historique Recorder de Home Assistant.
+- Le tableau de bord Énergie utilise l’index cumulatif reçu à la date de sa mise à jour. Il ne reconstitue pas la répartition quotidienne d’une période entre deux relevés.
 - L’intégration utilise une API non officielle du portail SEMERAP, susceptible d’évoluer.
 
 ## Migration depuis une installation manuelle
