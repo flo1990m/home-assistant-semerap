@@ -13,7 +13,7 @@ Intégration Home Assistant communautaire et non officielle pour récupérer les
 - Notifications persistantes facultatives lorsqu'un nouveau relevé est reçu.
 - Activation ou désactivation des notifications compteur par compteur depuis les options de l'intégration.
 - Modification manuelle des identifiants du compte depuis l'action de reconfiguration de l'entrée.
-- Import manuel de relevés historiques avec le service \`semerap.import_readings\`.
+- Import manuel de relevés historiques avec le service `semerap.import_readings`.
 
 ## Installation
 
