@@ -9,6 +9,13 @@
           "password": "Password"
         }
       },
+      "select_meter": {
+        "title": "Choose a metering point",
+        "description": "Select the meter to associate with this config entry. To add another meter, start SEMERAP Eau setup again with the account credentials and choose another point.",
+        "data": {
+          "pdc_ref": "Metering point"
+        }
+      },
       "reauth_confirm": {
         "title": "Update SEMERAP credentials",
         "description": "The saved credentials are no longer valid. Enter your new credentials to restore the connection.",
@@ -20,10 +27,11 @@
     },
     "error": {
       "invalid_auth": "Invalid credentials",
-      "cannot_connect": "Unable to load water meters"
+      "cannot_connect": "Unable to load water meters",
+      "invalid_meter": "The selected metering point is not available for this account"
     },
     "abort": {
-      "already_configured": "This meter is already configured",
+      "already_configured": "This metering point is already configured in Home Assistant",
       "reauth_successful": "Credentials updated successfully"
     }
   }
