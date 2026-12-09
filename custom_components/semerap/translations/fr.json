@@ -16,6 +16,14 @@
           "pdc_ref": "Point de comptage"
         }
       },
+      "reconfigure": {
+        "title": "Modifier les identifiants SEMERAP",
+        "description": "Saisis les nouveaux identifiants de ton espace client. Le point de comptage associé à cette entrée restera inchangé.",
+        "data": {
+          "username": "Identifiant client",
+          "password": "Mot de passe"
+        }
+      },
       "reauth_confirm": {
         "title": "Mettre à jour les identifiants SEMERAP",
         "description": "Les identifiants enregistrés ne sont plus valides. Saisis tes nouveaux identifiants pour rétablir la connexion.",
@@ -32,7 +40,19 @@
     },
     "abort": {
       "already_configured": "Ce point de comptage est déjà configuré dans Home Assistant",
-      "reauth_successful": "Les identifiants ont été mis à jour avec succès"
+      "reauth_successful": "Les identifiants ont été mis à jour avec succès",
+      "reconfigure_successful": "Les identifiants SEMERAP ont été modifiés avec succès"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Notifications SEMERAP",
+        "description": "Choisis si Home Assistant doit créer une notification persistante lorsqu'un nouveau relevé est reçu pour ce compteur.",
+        "data": {
+          "notify_new_readings": "Recevoir une notification lors d'un nouveau relevé"
+        }
+      }
     }
   }
 }
