@@ -3,10 +3,17 @@
     "step": {
       "user": {
         "title": "Connexion SEMERAP",
-        "description": "Connecter l'espace client SEMERAP. Les relevés sont généralement semestriels.",
+        "description": "Connecte-toi à ton espace client SEMERAP. Les relevés sont généralement semestriels.",
         "data": {
           "username": "Identifiant client",
           "password": "Mot de passe"
+        }
+      },
+      "select_meter": {
+        "title": "Choisir un point de comptage",
+        "description": "Sélectionne le compteur à associer à cette entrée. Pour ajouter un autre compteur, recommence l'ajout de SEMERAP Eau avec les identifiants du compte et choisis un autre point.",
+        "data": {
+          "pdc_ref": "Point de comptage"
         }
       },
       "reauth_confirm": {
@@ -20,10 +27,11 @@
     },
     "error": {
       "invalid_auth": "Identifiants incorrects",
-      "cannot_connect": "Impossible de récupérer les compteurs"
+      "cannot_connect": "Impossible de récupérer les compteurs",
+      "invalid_meter": "Le point de comptage sélectionné n'est pas disponible pour ce compte"
     },
     "abort": {
-      "already_configured": "Ce compteur est déjà configuré",
+      "already_configured": "Ce point de comptage est déjà configuré dans Home Assistant",
       "reauth_successful": "Les identifiants ont été mis à jour avec succès"
     }
   }
